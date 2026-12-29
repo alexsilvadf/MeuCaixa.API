@@ -1,0 +1,17 @@
+**/.git
+**/.gitignore
+**/.vs
+**/.vscode
+**/bin
+**/obj
+**/*.user
+**/*.suo
+**/*.userosscache
+**/*.sln.docstates
+**/appsettings.*.local.json
+**/TestResults
+**/node_modules
+**/.idea
+**/*.md
+docs
+Teste

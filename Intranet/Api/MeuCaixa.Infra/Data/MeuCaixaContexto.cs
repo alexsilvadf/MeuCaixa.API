@@ -43,8 +43,7 @@ public class MeuCaixaContexto : DbContext
             .AddJsonFile("appsettings.Development.json", optional: true)
             .Build();
 
-        var connectionString = configuration.GetConnectionString("MeuCaixa")
-            ?? "Host=localhost;Port=5432;Database=MeuCaixa;Username=postgres;Password=postgres";
+        var connectionString = ConnectionStringResolver.Resolver(configuration);
 
         options.UseNpgsql(connectionString);
     }

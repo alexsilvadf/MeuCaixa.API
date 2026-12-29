@@ -20,8 +20,7 @@ public static class ServicesExtensao
     {
         services.AddDbContext<MeuCaixaContexto>(options =>
         {
-            var connectionString = configuration.GetConnectionString("MeuCaixa")
-                ?? "Host=localhost;Port=5432;Database=MeuCaixa;Username=postgres;Password=postgres";
+            var connectionString = ConnectionStringResolver.Resolver(configuration);
             options.UseNpgsql(connectionString);
         });
 

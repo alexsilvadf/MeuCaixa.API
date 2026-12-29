@@ -5,19 +5,36 @@ using MeuCaixa.Service.Middleware;
 
 var builder = WebApplication.CreateBuilder(args);
 
+var port = Environment.GetEnvironmentVariable("PORT");
+if (!string.IsNullOrWhiteSpace(port))
+{
+    builder.WebHost.UseUrls($"http://0.0.0.0:{port}");
+}
+
 builder.Services.AdicionarApplicationServices(builder.Configuration);
 builder.Services.AdicionarJwt(builder.Configuration);
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(options => options.ConfigurarSwaggerBearer());
 
+var origensFrontend = new List<string>
+{
+    "http://localhost:4200",
+    "https://localhost:4200",
+    "http://127.0.0.1:4200"
+};
+
+var frontendOrigin = Environment.GetEnvironmentVariable("FRONTEND_ORIGIN")
+    ?? builder.Configuration["FRONTEND_ORIGIN"];
+if (!string.IsNullOrWhiteSpace(frontendOrigin))
+{
+    origensFrontend.Add(frontendOrigin.Trim().TrimEnd('/'));
+}
+
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowFrontend", policy =>
     {
-        policy.WithOrigins(
-                "http://localhost:4200",
-                "https://localhost:4200",
-                "http://127.0.0.1:4200")
+        policy.WithOrigins(origensFrontend.Distinct(StringComparer.OrdinalIgnoreCase).ToArray())
             .AllowAnyHeader()
             .AllowAnyMethod();
     });

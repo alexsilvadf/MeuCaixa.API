@@ -22,6 +22,7 @@ public class TituloService : ITituloService
     private readonly TituloStatusService _status;
     private readonly CreditoService _credito;
     private readonly IUsuarioAutenticadoService _usuario;
+    private readonly IAutenticacaoService _autenticacao;
 
     public TituloService(
         IRepositorioGenerico<Titulo> titulos,
@@ -33,7 +34,8 @@ public class TituloService : ITituloService
         IRepositorioGenerico<Fornecedor> fornecedores,
         TituloStatusService status,
         CreditoService credito,
-        IUsuarioAutenticadoService usuario)
+        IUsuarioAutenticadoService usuario,
+        IAutenticacaoService autenticacao)
     {
         _titulos = titulos;
         _movimentacoes = movimentacoes;
@@ -45,6 +47,7 @@ public class TituloService : ITituloService
         _status = status;
         _credito = credito;
         _usuario = usuario;
+        _autenticacao = autenticacao;
     }
 
     public async Task<List<TituloViewModel>> Listar(string tipo)
@@ -84,9 +87,9 @@ public class TituloService : ITituloService
                 throw new MeuCaixaException(validacao.Mensagem);
             }
 
-            if (!validacao.Permitido && form.AutorizacaoCredito && !_usuario.IsAdministrador)
+            if (!validacao.Permitido && form.AutorizacaoCredito)
             {
-                throw new MeuCaixaException("A autorização de crédito acima do limite é restrita ao Administrador.");
+                await GarantirAutorizacaoAdministrativa(form);
             }
         }
 
@@ -427,6 +430,26 @@ public class TituloService : ITituloService
         else if (!await _fornecedores.IQueryable().AnyAsync(x => x.Id == pessoaId))
         {
             throw new MeuCaixaException("Fornecedor não encontrado.");
+        }
+    }
+
+    private async Task GarantirAutorizacaoAdministrativa(TituloFormViewModel form)
+    {
+        if (_usuario.IsAdministrador)
+        {
+            return;
+        }
+
+        var credencialInformada = !string.IsNullOrWhiteSpace(form.AutorizacaoUsuario)
+                                  || !string.IsNullOrWhiteSpace(form.AutorizacaoSenha);
+        if (!credencialInformada)
+        {
+            throw new MeuCaixaException("A autorização de crédito acima do limite é restrita ao Administrador.");
+        }
+
+        if (!await _autenticacao.ValidarAdministrador(form.AutorizacaoUsuario, form.AutorizacaoSenha))
+        {
+            throw new MeuCaixaException("Autorização administrativa inválida.");
         }
     }
 

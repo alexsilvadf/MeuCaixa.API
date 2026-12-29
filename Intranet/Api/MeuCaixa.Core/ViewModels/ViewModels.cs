@@ -202,6 +202,8 @@ public class TituloFormViewModel
     public string Observacoes { get; set; } = string.Empty;
     public string? CondicaoPagamentoId { get; set; }
     public bool AutorizacaoCredito { get; set; }
+    public string? AutorizacaoUsuario { get; set; }
+    public string? AutorizacaoSenha { get; set; }
 }
 
 public class LiquidacaoFormViewModel

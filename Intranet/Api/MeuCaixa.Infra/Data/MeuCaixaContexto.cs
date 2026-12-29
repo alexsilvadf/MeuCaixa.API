@@ -44,9 +44,9 @@ public class MeuCaixaContexto : DbContext
             .Build();
 
         var connectionString = configuration.GetConnectionString("MeuCaixa")
-            ?? "Server=(localdb)\\MSSQLLocalDB;Database=MeuCaixa;Trusted_Connection=True;TrustServerCertificate=True";
+            ?? "Host=localhost;Port=5432;Database=MeuCaixa;Username=postgres;Password=postgres";
 
-        options.UseSqlServer(connectionString);
+        options.UseNpgsql(connectionString);
     }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)

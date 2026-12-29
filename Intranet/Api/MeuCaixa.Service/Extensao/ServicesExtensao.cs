@@ -21,8 +21,8 @@ public static class ServicesExtensao
         services.AddDbContext<MeuCaixaContexto>(options =>
         {
             var connectionString = configuration.GetConnectionString("MeuCaixa")
-                ?? "Server=(localdb)\\MSSQLLocalDB;Database=MeuCaixa;Trusted_Connection=True;TrustServerCertificate=True";
-            options.UseSqlServer(connectionString);
+                ?? "Host=localhost;Port=5432;Database=MeuCaixa;Username=postgres;Password=postgres";
+            options.UseNpgsql(connectionString);
         });
 
         services.AddScoped(typeof(IRepositorioGenerico<>), typeof(RepositorioGenerico<>));

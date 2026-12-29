@@ -65,4 +65,32 @@ public class AutenticacaoService : IAutenticacaoService
         sessao.Token = _token.Gerar(sessao, request.ManterConectado);
         return sessao;
     }
+
+    public async Task<bool> ValidarAdministrador(string? identificador, string? senha)
+    {
+        var login = (identificador ?? string.Empty).Trim().ToLowerInvariant();
+        if (string.IsNullOrWhiteSpace(login) || string.IsNullOrWhiteSpace(senha))
+        {
+            return false;
+        }
+
+        var usuario = await _usuarios.IQueryable()
+            .FirstOrDefaultAsync(x => x.Situacao == SituacaoCadastro.Ativo &&
+                                      (x.Login.ToLower() == login || x.Email.ToLower() == login));
+
+        if (usuario == null || !_hasher.Verificar(usuario.SenhaHash, senha))
+        {
+            return false;
+        }
+
+        var perfil = await _perfis.IQueryable().FirstOrDefaultAsync(x => x.Id == usuario.PerfilId);
+        if (perfil == null || perfil.Situacao != SituacaoCadastro.Ativo)
+        {
+            return false;
+        }
+
+        var permissoes = DominioMapper.Permissoes(perfil.PermissoesJson);
+        return string.Equals(perfil.Nome, "Administrador", StringComparison.OrdinalIgnoreCase)
+               || permissoes.Contains("*");
+    }
 }

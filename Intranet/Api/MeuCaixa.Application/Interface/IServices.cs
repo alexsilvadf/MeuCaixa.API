@@ -5,6 +5,7 @@ namespace MeuCaixa.Application.Interface;
 public interface IAutenticacaoService
 {
     Task<LoginResponse> Autenticar(LoginRequest request);
+    Task<bool> ValidarAdministrador(string? identificador, string? senha);
 }
 
 public interface ICadastroService

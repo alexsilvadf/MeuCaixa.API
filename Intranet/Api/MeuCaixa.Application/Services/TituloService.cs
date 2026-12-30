@@ -495,7 +495,7 @@ public class TituloService : ITituloService
     private HistoricoItem Historico(string acao, string descricao, decimal? valor = null) => new()
     {
         Id = Dinheiro.NovoId(),
-        DataHora = DateTime.Now,
+        DataHora = DateTime.UtcNow,
         Acao = acao,
         Descricao = descricao,
         Usuario = string.IsNullOrWhiteSpace(_usuario.Nome) ? "Sistema" : _usuario.Nome,

@@ -275,7 +275,7 @@ public static class CargaInicial
         return new HistoricoItem
         {
             Id = id,
-            DataHora = DateTime.Now,
+            DataHora = DateTime.UtcNow,
             Acao = acao,
             Descricao = descricao,
             Usuario = usuario,
@@ -373,7 +373,7 @@ public static class CargaInicial
                 {
                     Id = $"hist-{id}",
                     MovimentacaoId = id,
-                    DataHora = DateTime.Now,
+                    DataHora = DateTime.UtcNow,
                     Acao = "Movimentação",
                     Descricao = descricao,
                     Usuario = "Sistema",

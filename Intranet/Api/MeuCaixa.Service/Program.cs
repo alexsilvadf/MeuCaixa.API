@@ -3,6 +3,8 @@ using MeuCaixa.Application.Interface;
 using MeuCaixa.Service.Extensao;
 using MeuCaixa.Service.Middleware;
 
+AppContext.SetSwitch("Npgsql.EnableLegacyTimestampBehavior", true);
+
 var builder = WebApplication.CreateBuilder(args);
 
 var port = Environment.GetEnvironmentVariable("PORT");
